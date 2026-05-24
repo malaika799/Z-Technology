@@ -1,0 +1,296 @@
+﻿@model POS.Models.Customer
+@inject POS.Services.IDefaultSettingService DefaultSettingService
+@{
+    ViewData["Title"] = "Customer Details";
+
+    var cfg = await DefaultSettingService.GetDefaultSettingAsync();
+    var sym = cfg?.Currency?.Symbol ?? "$";
+    var right = cfg?.IsCurrencyIconRightSide ?? false;
+}
+
+<style>
+    :root {
+        --accent: #4e8bfd;
+        --card-bg: #1d232e;
+        --card-border: rgba(255,255,255,.06);
+        --txt-label: #8ea1c4;
+        --txt-value: #e1e6f2;
+        --img-max-h: 320px;
+    }
+    /* 1. Header */
+    .card-pro-header {
+        background: linear-gradient(135deg,#223760 0%,#1a2b4a 100%);
+        border-radius: .9rem;
+        border: 0;
+        overflow: hidden;
+        box-shadow: 0 4px 18px rgba(0,0,0,.25)
+    }
+
+        .card-pro-header > .card-body {
+            padding: 1.1rem 1.5rem
+        }
+
+        .card-pro-header::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg,transparent 15%,rgba(255,255,255,.07) 45%,transparent 70%);
+            pointer-events: none
+        }
+    /* 2. Action buttons */
+    .btn-pro {
+        border: 0;
+        border-radius: .45rem;
+        font-weight: 600;
+        color: #fff;
+        padding: .46rem 1rem;
+        transition: transform .15s
+    }
+
+        .btn-pro:hover {
+            transform: translateY(-1px)
+        }
+
+        .btn-pro:active {
+            transform: scale(.97)
+        }
+
+    .btn-warning.btn-pro {
+        background: #efb442
+    }
+
+    .btn-danger.btn-pro {
+        background: #e85d75
+    }
+
+    .btn-secondary.btn-pro {
+        background: #6c757d
+    }
+    /* 3. Section headings */
+    .section-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #c9d1e6;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        margin: 1.3rem 0 .8rem;
+        position: relative;
+        padding-left: 1.15rem
+    }
+
+        .section-title::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: var(--accent);
+            border-radius: 4px
+        }
+    /* 4. Reusable info table */
+    .info-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0
+    }
+
+        .info-table tr {
+            border-bottom: 1px solid var(--card-border)
+        }
+
+            .info-table tr:last-child {
+                border-bottom: none
+            }
+
+        .info-table td {
+            padding: .85rem .75rem;
+            font-size: .95rem;
+            vertical-align: middle
+        }
+
+        .info-table .label {
+            width: 50%;
+            color: var(--txt-label);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .35px
+        }
+
+        .info-table .value {
+            width: 50%;
+            color: var(--txt-value);
+            font-weight: 500;
+            text-align: right;
+            word-break: break-word
+        }
+    /* 5. Badges & images */
+    .badge-soft {
+        font-size: .75rem;
+        padding: .3rem .6rem;
+        border-radius: .35rem
+    }
+
+    .img-hover {
+        transition: transform .25s cubic-bezier(.4,0,.2,1)
+    }
+
+        .img-hover:hover {
+            transform: scale(1.04)
+        }
+    /* 6. LEFT media column (not directly used for customer but good to keep consistent) */
+    .product-media {
+        background: #fff;
+        border: 1px solid var(--card-border);
+        border-radius: .75rem;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem
+    }
+
+        .product-media img:first-child {
+            max-height: var(--img-max-h);
+            object-fit: contain;
+            border-radius: .5rem
+        }
+
+    .barcode-wrap {
+        background: #fff;
+        border-radius: .5rem;
+        padding: .5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .35rem;
+        max-width: 100%
+    }
+
+        .barcode-wrap img {
+            max-width: 100%;
+            height: auto
+        }
+    /* 7. Divider */
+    .block-divider {
+        height: 1px;
+        background: var(--card-border);
+        margin: 1.6rem 0
+    }
+</style>
+
+<partial name="_Notification" />
+
+<div class="card card-pro-header mb-4">
+    <div class="card-body d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+        <div>
+            <h4 class="text-white fw-semibold mb-0">@ViewData["Title"]</h4>
+            <nav aria-label="breadcrumb" class="mt-1">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a asp-controller="Customer" asp-action="Index" class="link-light text-decoration-none">Customers</a></li>
+                    <li class="breadcrumb-item active text-white-50">Details</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="Upsert" asp-route-id="@Model?.Id" class="btn btn-warning btn-pro"><i class="ti ti-edit"></i>&nbsp;Edit</a>
+            <button id="btnDelete" class="btn btn-danger btn-pro"><i class="ti ti-trash"></i>&nbsp;Delete</button>
+            <a asp-action="Index" class="btn btn-secondary btn-pro"><i class="ti ti-list-details"></i>&nbsp;Back&nbsp;to&nbsp;List</a>
+        </div>
+    </div>
+</div>
+<div class="card border-0 shadow-sm mb-5" style="background:var(--card-bg);border-radius:.95rem;">
+    <div class="card-body p-4">
+        <div class="row g-5">
+            <div class="col-12">
+                <div class="section-title">Customer Information</div>
+                <table class="info-table mb-0">
+                    <tr><td class="label">Name</td><td class="value">@Model.Name</td></tr>
+                    <tr><td class="label">Email</td><td class="value">@Model.Email</td></tr>
+                    <tr><td class="label">Phone Number</td><td class="value">@Model.PhoneNumber</td></tr>
+                    <tr>
+                        <td class="label">Opening Balance</td>
+                        <td class="value">
+                            @(right ? $"{Model.OpeningBalance:N2} {sym}" : $"{sym} {Model.OpeningBalance:N2}")
+                        </td>
+                    </tr>
+                    <tr><td class="label">Date of Birth</td><td class="value">@Model.DOB?.ToString("yyyy-MM-dd")</td></tr>
+                </table>
+
+                <div class="block-divider"></div>
+
+                <div class="section-title">Address Information</div>
+                <table class="info-table mb-0">
+                    <tr><td class="label">Country</td><td class="value">@Model.Country</td></tr>
+                    <tr><td class="label">City</td><td class="value">@Model.City</td></tr>
+                    <tr><td class="label">Address</td><td class="value">@Model.Address</td></tr>
+                </table>
+
+                <div class="block-divider"></div>
+
+                <div class="section-title">Record Timestamps</div>
+                <table class="info-table mb-0">
+                    <tr><td class="label">Created On</td><td class="value">@Model.AddedDateTime.ToString("yyyy-MM-dd hh:mm tt")</td></tr>
+                    <tr><td class="label">Updated Date/Time</td><td class="value">@Model.UpdatedDateTime?.ToString("yyyy-MM-dd hh:mm tt")</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        /* SweetAlert delete */
+        document.getElementById('btnDelete')?.addEventListener('click', () => {
+            Swal.fire({
+                title: 'Delete this customer?',
+                text: 'This action cannot be undone.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, delete!',
+                customClass: { confirmButton: 'btn btn-danger me-2', cancelButton: 'btn btn-secondary' },
+                buttonsStyling: false
+            }).then(r => {
+                if (r.isConfirmed) {
+                    fetch('@Url.Action("Delete", "Customer", new { id = Model.Id })', {
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': document.querySelector("input[name=__RequestVerificationToken]")?.value || '' }
+                    })
+                    .then(response => {
+                        // Check for HTTP errors first
+                        if (!response.ok) {
+                            // Attempt to read error message from server response, or provide generic one
+                            return response.json().then(err => {
+                                throw new Error(err.message || 'Server error occurred during deletion.');
+                            }).catch(() => {
+                                throw new Error('An unexpected error occurred. Could not parse server error message.');
+                            });
+                        }
+                        return response.json(); // Parse the JSON response
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            // Show success SweetAlert
+                            Swal.fire({
+                                title: 'Deleted!',
+                                text: data.message, // Use message from server response
+                                icon: 'success',
+                                showConfirmButton: false,
+                                timer: 1500 // Automatically close after 1.5 seconds
+                            }).then(() => {
+                                location.href = '@Url.Action("Index", "Customer")'; // Redirect after alert
+                            });
+                        } else {
+                            // Show error SweetAlert from server response
+                            Swal.fire('Error', data.message || 'Cannot delete.', 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Fetch error:', error);
+                        // Show a generic error for network issues or unhandled exceptions
+                        Swal.fire('Error', error.message || 'An unexpected error occurred during deletion.', 'error');
+                    });
+                }
+            });
+        });
+    </script>
+}

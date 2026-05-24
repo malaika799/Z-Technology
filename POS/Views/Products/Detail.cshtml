@@ -1,0 +1,601 @@
+﻿@*@model POS.Models.Products
+@inject POS.Services.IDefaultSettingService DefaultSettingService
+@{
+    ViewData["Title"] = "Product Details";
+
+    var cfg = await DefaultSettingService.GetDefaultSettingAsync();
+    var sym = cfg?.Currency?.Symbol ?? "$";
+    var right = cfg?.IsCurrencyIconRightSide ?? false;
+
+    decimal profit = Model.ProductPrice - Model.ProductCost;
+    decimal profitPct = Model.ProductCost == 0 ? 0 : profit / Model.ProductCost * 100m;
+}
+
+<!-- ────────── LOCAL STYLES ────────── -->
+<style>
+    :root {
+        --accent: #4e8bfd;
+        --card-bg: #1d232e;
+        --card-border: rgba(255,255,255,.06);
+        --txt-label: #8ea1c4;
+        --txt-value: #e1e6f2;
+        --img-max-h: 320px;
+    }
+
+    /* 1. Header (unchanged) */
+    .card-pro-header {
+        background: linear-gradient(135deg,#223760 0%,#1a2b4a 100%);
+        border-radius: .9rem;
+        border: 0;
+        overflow: hidden;
+        box-shadow: 0 4px 18px rgba(0,0,0,.25);
+    }
+
+        .card-pro-header > .card-body {
+            padding: 1.1rem 1.5rem
+        }
+
+        .card-pro-header::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg,transparent 15%,rgba(255,255,255,.07) 45%,transparent 70%);
+            pointer-events: none;
+        }
+
+    /* 2. Action buttons */
+    .btn-pro {
+        border: 0;
+        border-radius: .45rem;
+        font-weight: 600;
+        color: #fff;
+        padding: .46rem 1rem;
+        transition: transform .15s
+    }
+
+        .btn-pro:hover {
+            transform: translateY(-1px)
+        }
+
+        .btn-pro:active {
+            transform: scale(.97)
+        }
+
+    .btn-warning.btn-pro {
+        background: #efb442
+    }
+
+    .btn-danger.btn-pro {
+        background: #e85d75
+    }
+
+    .btn-secondary.btn-pro {
+        background: #6c757d
+    }
+
+    /* 3. Section headings */
+    .section-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #c9d1e6;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        margin: 1.3rem 0 .8rem;
+        position: relative;
+        padding-left: 1.15rem
+    }
+
+        .section-title::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: var(--accent);
+            border-radius: 4px
+        }
+
+    /* 4. UNIVERSAL INFO‐TABLE  — same class reused for every block            */
+    /*    → labels left, values right, thick row divider, plenty breathing room */
+    .info-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0
+    }
+
+        .info-table tr {
+            border-bottom: 1px solid var(--card-border)
+        }
+
+            .info-table tr:last-child {
+                border-bottom: none
+            }
+
+        .info-table td {
+            padding: .85rem .75rem;
+            font-size: .95rem;
+            vertical-align: middle
+        }
+
+        .info-table .label {
+            width: 50%; /* perfect half-and-half      */
+            color: var(--txt-label);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .35px;
+        }
+
+        .info-table .value {
+            width: 50%;
+            color: var(--txt-value);
+            font-weight: 500;
+            text-align: right;
+            word-break: break-word;
+        }
+
+    /* 5. Badges & images */
+    .badge-soft {
+        font-size: .75rem;
+        padding: .3rem .6rem;
+        border-radius: .35rem
+    }
+
+    .img-hover {
+        transition: transform .25s cubic-bezier(.4,0,.2,1)
+    }
+
+        .img-hover:hover {
+            transform: scale(1.04)
+        }
+
+    /* 6. LEFT media column */
+    .product-media {
+        background: #fff;
+        border: 1px solid var(--card-border);
+        border-radius: .75rem;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem
+    }
+
+        .product-media img:first-child {
+            max-height: var(--img-max-h);
+            object-fit: contain;
+            border-radius: .5rem
+        }
+
+    .barcode-wrap {
+        background: #fff;
+        border-radius: .5rem;
+        padding: .5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .35rem;
+        max-width: 100%
+    }
+
+        .barcode-wrap img {
+            max-width: 100%;
+            height: auto
+        }
+
+    /* 7. Divider */
+    .block-divider {
+        height: 1px;
+        background: var(--card-border);
+        margin: 1.6rem 0
+    }
+</style>
+
+<partial name="_Notification" />
+
+<!-- ╔════════════ HEADER ════════════╗ -->
+<div class="card card-pro-header mb-4">
+    <div class="card-body d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+        <div>
+            <h4 class="text-white fw-semibold mb-0">@ViewData["Title"]</h4>
+            <nav aria-label="breadcrumb" class="mt-1">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a asp-controller="Products" asp-action="Index" class="link-light text-decoration-none">Products</a></li>
+                    <li class="breadcrumb-item active text-white-50">Details</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Products" asp-action="Upsert" asp-route-id="@Model.ProductId" class="btn btn-warning btn-pro"><i class="ti ti-edit"></i>&nbsp;Edit</a>
+            <button id="btnDelete" class="btn btn-danger btn-pro"><i class="ti ti-trash"></i>&nbsp;Delete</button>
+            <a asp-controller="Products" asp-action="Index" class="btn btn-secondary btn-pro"><i class="ti ti-list-details"></i>&nbsp;Back&nbsp;to&nbsp;List</a>
+        </div>
+    </div>
+</div>
+<!-- ╚════════════════════════════════╝ -->
+<!-- ╔════════════ MAIN CARD ══════════╗ -->
+<div class="card border-0 shadow-sm mb-5" style="background:var(--card-bg);border-radius:.95rem;">
+    <div class="card-body p-4">
+        <div class="row g-5">
+            <!-- ░░░ LEFT COLUMN: image + barcode ░░░ -->
+            <div class="col-lg-4">
+                <div class="product-media">
+                    <!-- Image -->
+                    <img src="@(string.IsNullOrWhiteSpace(Model.ImageUrl)?"/images/products/default.jpg":Model.ImageUrl)" alt="@Model.Name" class="img-hover w-100" />
+                    <!-- Barcode -->
+                    <div class="barcode-wrap w-100">
+                        <img src="https://barcode.tec-it.com/barcode.ashx?data=@Model.Code&code=Code128&dpi=96" alt="Barcode" />
+                        <small class="text-muted fw-semibold">@Model.Code</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ░░░ RIGHT COLUMN: details ░░░ -->
+            <div class="col-lg-8">
+                <!-- PRODUCT INFO -->
+                <div class="section-title">Product Information</div>
+                <table class="info-table mb-0">
+                    <tr><td class="label">Product Name</td><td class="value">@Model.Name</td></tr>
+                    <tr><td class="label">Product Code</td><td class="value">@Model.Code</td></tr>
+                    <tr><td class="label">Category</td><td class="value">@Model.Category?.CategoryName</td></tr>
+                    <tr><td class="label">Brand</td><td class="value">@Model.Brand?.BrandName</td></tr>
+                    <tr>
+                        <td class="label">Unit</td>
+                        <td class="value"><span class="badge-soft bg-primary-subtle text-primary text-uppercase">@Model.Unit?.UnitName</span></td>
+                    </tr>
+                </table>
+
+                <div class="block-divider"></div>
+
+                <!-- PRICING -->
+                <div class="section-title">Pricing & Inventory</div>
+                <table class="info-table mb-0">
+                    <tr><td class="label">Cost Price</td><td class="value">@(right ? $"{Model.ProductCost:N2} {sym}" : $"{sym} {Model.ProductCost:N2}")</td></tr>
+                    <tr><td class="label">Selling Price</td><td class="value text-success fw-semibold">@(right ? $"{Model.ProductPrice:N2} {sym}" : $"{sym} {Model.ProductPrice:N2}")</td></tr>
+                    <tr><td class="label">Tax Rate</td><td class="value">@Model.TaxValue&nbsp;%</td></tr>
+                    <tr><td class="label">Stock Alert Level</td><td class="value">@Model.QuantityAlert&nbsp;units</td></tr>
+                    <tr><td class="label">Created On</td><td class="value">@Model.AddedDateTime</td></tr>
+                </table>
+
+                <div class="block-divider"></div>
+
+                <!-- PROFIT -->
+                <div class="section-title">Profit Analysis</div>
+                <table class="info-table mb-0">
+                    <tr><td class="label">Profit / Unit</td><td class="value">@($"{sym}{profit:N2} ")</td></tr>
+                    <tr><td class="label">Margin</td><td class="value">@($"{profitPct:N1}%")</td></tr>
+                </table>
+            </div><!-- /col-lg-8 -->
+        </div><!-- /row -->
+    </div><!-- /card-body -->
+</div>
+<!-- ╚════════════════════════════════╝ -->
+@section Scripts{
+    <script>
+        /* SweetAlert delete */
+        document.getElementById('btnDelete')?.addEventListener('click', () => {
+            Swal.fire({
+                title: 'Delete this product?', text: 'This action cannot be undone.',
+                icon: 'warning', showCancelButton: true, confirmButtonText: 'Yes, delete!',
+                customClass: { confirmButton: 'btn btn-danger me-2', cancelButton: 'btn btn-secondary' },
+                buttonsStyling: false
+            }).then(r => {
+                if (r.isConfirmed) {
+                    fetch('@Url.Action("Delete","Products",new{ id = Model.ProductId })', {
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': document.querySelector("input[name=__RequestVerificationToken]")?.value || '' }
+                    }).then(x => x.ok ? location.href = '@Url.Action("Index","Products")' : Swal.fire('Error', 'Cannot delete.', 'error'));
+                }
+            });
+        });
+    </script>
+}
+*@
+
+@model POS.Models.Products
+@inject POS.Services.IDefaultSettingService DefaultSettingService
+@{
+    ViewData["Title"] = "Product Details";
+
+    var cfg = await DefaultSettingService.GetDefaultSettingAsync();
+    var sym = cfg?.Currency?.Symbol ?? "$";
+    var right = cfg?.IsCurrencyIconRightSide ?? false;
+
+    decimal profit = Model.ProductPrice - Model.ProductCost;
+    decimal profitPct = Model.ProductCost == 0 ? 0 : profit / Model.ProductCost * 100m;
+}
+
+<!-- ────────── LOCAL STYLES ────────── -->
+<style>
+    :root {
+        --accent: #4e8bfd;
+        --card-bg: #1d232e;
+        --card-border: rgba(255,255,255,.06);
+        --txt-label: #8ea1c4;
+        --txt-value: #e1e6f2;
+        --img-max-h: 320px;
+    }
+    /* 1. Header */
+    .card-pro-header {
+        background: linear-gradient(135deg,#223760 0%,#1a2b4a 100%);
+        border-radius: .9rem;
+        border: 0;
+        overflow: hidden;
+        box-shadow: 0 4px 18px rgba(0,0,0,.25)
+    }
+
+        .card-pro-header > .card-body {
+            padding: 1.1rem 1.5rem
+        }
+
+        .card-pro-header::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg,transparent 15%,rgba(255,255,255,.07) 45%,transparent 70%);
+            pointer-events: none
+        }
+    /* 2. Action buttons */
+    .btn-pro {
+        border: 0;
+        border-radius: .45rem;
+        font-weight: 600;
+        color: #fff;
+        padding: .46rem 1rem;
+        transition: transform .15s
+    }
+
+        .btn-pro:hover {
+            transform: translateY(-1px)
+        }
+
+        .btn-pro:active {
+            transform: scale(.97)
+        }
+
+    .btn-warning.btn-pro {
+        background: #efb442
+    }
+
+    .btn-danger.btn-pro {
+        background: #e85d75
+    }
+
+    .btn-secondary.btn-pro {
+        background: #6c757d
+    }
+    /* 3. Section headings */
+    .section-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #c9d1e6;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        margin: 1.3rem 0 .8rem;
+        position: relative;
+        padding-left: 1.15rem
+    }
+
+        .section-title::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: var(--accent);
+            border-radius: 4px
+        }
+    /* 4. Reusable info table */
+    .info-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0
+    }
+
+        .info-table tr {
+            border-bottom: 1px solid var(--card-border)
+        }
+
+            .info-table tr:last-child {
+                border-bottom: none
+            }
+
+        .info-table td {
+            padding: .85rem .75rem;
+            font-size: .95rem;
+            vertical-align: middle
+        }
+
+        .info-table .label {
+            width: 50%;
+            color: var(--txt-label);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .35px
+        }
+
+        .info-table .value {
+            width: 50%;
+            color: var(--txt-value);
+            font-weight: 500;
+            text-align: right;
+            word-break: break-word
+        }
+    /* 5. Badges & images */
+    .badge-soft {
+        font-size: .75rem;
+        padding: .3rem .6rem;
+        border-radius: .35rem
+    }
+
+    .img-hover {
+        transition: transform .25s cubic-bezier(.4,0,.2,1)
+    }
+
+        .img-hover:hover {
+            transform: scale(1.04)
+        }
+    /* 6. LEFT media column */
+    .product-media {
+        background: #fff;
+        border: 1px solid var(--card-border);
+        border-radius: .75rem;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem
+    }
+
+        .product-media img:first-child {
+            max-height: var(--img-max-h);
+            object-fit: contain;
+            border-radius: .5rem
+        }
+
+    .barcode-wrap {
+        background: #fff;
+        border-radius: .5rem;
+        padding: .5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .35rem;
+        max-width: 100%
+    }
+
+        .barcode-wrap img {
+            max-width: 100%;
+            height: auto
+        }
+    /* 7. Divider */
+    .block-divider {
+        height: 1px;
+        background: var(--card-border);
+        margin: 1.6rem 0
+    }
+</style>
+
+<partial name="_Notification" />
+
+<!-- ╔════════════ HEADER ════════════╗ -->
+<div class="card card-pro-header mb-4">
+    <div class="card-body d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+        <div>
+            <h4 class="text-white fw-semibold mb-0">@ViewData["Title"]</h4>
+            <nav aria-label="breadcrumb" class="mt-1">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a asp-controller="Products" asp-action="Index" class="link-light text-decoration-none">Products</a></li>
+                    <li class="breadcrumb-item active text-white-50">Details</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Products" asp-action="Upsert" asp-route-id="@Model.ProductId" class="btn btn-warning btn-pro"><i class="ti ti-edit"></i>&nbsp;Edit</a>
+            <button id="btnDelete" class="btn btn-danger btn-pro"><i class="ti ti-trash"></i>&nbsp;Delete</button>
+            <a asp-controller="Products" asp-action="Index" class="btn btn-secondary btn-pro"><i class="ti ti-list-details"></i>&nbsp;Back&nbsp;to&nbsp;List</a>
+        </div>
+    </div>
+</div>
+<!-- ╚════════════════════════════════╝ -->
+<!-- ╔════════════ MAIN CARD ══════════╗ -->
+<div class="card border-0 shadow-sm mb-5" style="background:var(--card-bg);border-radius:.95rem;">
+    <div class="card-body p-4">
+        <div class="row g-5">
+            <!-- ░░░ LEFT COLUMN: image + barcode ░░░ -->
+            <div class="col-lg-4">
+                <div class="product-media">
+                    <!-- Image -->
+                    <img src="@(string.IsNullOrWhiteSpace(Model.ImageUrl)?"/images/products/default.jpg":Model.ImageUrl)" alt="@Model.Name" class="img-hover w-100" />
+                    <!-- Barcode -->
+                    <div class="barcode-wrap w-100">
+                        <img src="https://barcode.tec-it.com/barcode.ashx?data=@Model.Code&amp;code=Code128&amp;dpi=96" alt="Barcode" />
+                        <small class="text-muted fw-semibold">@Model.Code</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ░░░ RIGHT COLUMN: details ░░░ -->
+            <div class="col-lg-8">
+                <!-- PRODUCT INFO -->
+                <div class="section-title">Product Information</div>
+                <table class="info-table mb-0">
+                    <tr><td class="label">Product Name</td><td class="value">@Model.Name</td></tr>
+                    <tr><td class="label">Product Code</td><td class="value">@Model.Code</td></tr>
+                    <tr><td class="label">Category</td><td class="value">@Model.Category?.CategoryName</td></tr>
+                    <tr><td class="label">Brand</td><td class="value">@Model.Brand?.BrandName</td></tr>
+                    <tr>
+                        <td class="label">Unit</td>
+                        <td class="value"><span class="badge-soft bg-primary-subtle text-primary text-uppercase">@Model.Unit?.UnitName</span></td>
+                    </tr>
+                </table>
+
+                <div class="block-divider"></div>
+
+                <!-- PRICING -->
+                <div class="section-title">Pricing &amp; Inventory</div>
+                <table class="info-table mb-0">
+                    <tr><td class="label">Cost Price</td><td class="value">@(right ? $"{Model.ProductCost:N2} {sym}" : $"{sym} {Model.ProductCost:N2}")</td></tr>
+                    <tr><td class="label">Selling Price</td><td class="value text-success fw-semibold">@(right ? $"{Model.ProductPrice:N2} {sym}" : $"{sym} {Model.ProductPrice:N2}")</td></tr>
+                    <tr><td class="label">Tax Rate</td><td class="value">@Model.TaxValue&nbsp;%</td></tr>
+                    <tr><td class="label">Stock Alert Level</td><td class="value">@Model.QuantityAlert&nbsp;units</td></tr>
+                    <tr><td class="label">Created On</td><td class="value">@Model.AddedDateTime</td></tr>
+                </table>
+
+                <!-- ░░░ NEW: SUPPLIER COST LIST ░░░ -->
+                @if (Model.SupplierPrices?.Any() == true)
+                {
+                    <div class="block-divider"></div>
+                    <div class="section-title">Supplier Cost</div>
+                    <table class="info-table mb-0">
+                        @foreach (var sp in Model.SupplierPrices.OrderBy(sp => sp.Supplier.Name))
+                        {
+                            var cur = string.IsNullOrWhiteSpace(sp.Currency) ? sym : sp.Currency;
+                            <tr>
+                                <td class="label">@sp.Supplier?.Name</td>
+                                <td class="value">
+                                    @(right
+                                        ? $"{sp.Cost:N2} {cur}"
+                                        : $"{cur} {sp.Cost:N2}")
+                                </td>
+                            </tr>
+                        }
+                    </table>
+                }
+
+                <div class="block-divider"></div>
+
+                <!-- PROFIT -->
+                <div class="section-title">Profit Analysis</div>
+                <table class="info-table mb-0">
+                    <tr><td class="label">Profit / Unit</td><td class="value">@($"{sym} {profit:N2} ")</td></tr>
+                    <tr><td class="label">Margin</td><td class="value">@($"{profitPct:N1}%")</td></tr>
+                </table>
+            </div><!-- /col-lg-8 -->
+        </div><!-- /row -->
+    </div><!-- /card-body -->
+</div>
+<!-- ╚════════════════════════════════╝ -->
+@section Scripts{
+    <script>
+        /* SweetAlert delete */
+        document.getElementById('btnDelete')?.addEventListener('click', () => {
+            Swal.fire({
+                title: 'Delete this product?', text: 'This action cannot be undone.',
+                icon: 'warning', showCancelButton: true, confirmButtonText: 'Yes, delete!',
+                customClass: { confirmButton: 'btn btn-danger me-2', cancelButton: 'btn btn-secondary' },
+                buttonsStyling: false
+            }).then(r => {
+                if (r.isConfirmed) {
+                    fetch('@Url.Action("Delete","Products",new{ id = Model.ProductId })', {
+                        method: 'POST',
+                        headers: { 'RequestVerificationToken': document.querySelector("input[name=__RequestVerificationToken]")?.value || '' }
+                    }).then(x => x.ok
+                        ? location.href = '@Url.Action("Index","Products")'
+                        : Swal.fire('Error', 'Cannot delete.', 'error'));
+                }
+            });
+        });
+    </script>
+}

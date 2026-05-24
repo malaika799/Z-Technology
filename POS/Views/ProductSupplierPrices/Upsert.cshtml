@@ -1,0 +1,123 @@
+﻿@model ProductSupplierPrice
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Add Supplier Price" : "Edit Supplier Price";
+    var productJson = JsonSerializer.Serialize(ViewData["SelectedProduct"]);
+    var supplierJson = JsonSerializer.Serialize(ViewData["SelectedSupplier"]);
+}
+
+<partial name="_Notification" />
+
+<!-- ─────────  Card Header  ───────── -->
+<div class="card bg-dark text-white shadow-none mb-4">
+    <div class="card-body p-3 d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="fw-semibold mb-0">@ViewData["Title"]</h4>
+            <small class="text-muted">Attach a supplier cost to a product</small>
+        </div>
+
+        <a asp-action="Index" class="btn btn-outline-primary btn-sm">
+            <i class="ti ti-list-details me-1"></i> Price List
+        </a>
+    </div>
+</div>
+
+<!-- ─────────  Form  ───────── -->
+<form asp-action="Upsert" method="post" autocomplete="off">
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="card border rounded-3 border-secondary shadow-sm">
+        <div class="card-body p-4">
+            <div class="row g-4">
+
+                <!-- Product -->
+                <div class="col-md-6">
+                    <label asp-for="ProductId" class="form-label fw-semibold text-white"></label>
+                    <select asp-for="ProductId" id="ProductId" class="form-control select2-dropdown"></select>
+                    <span asp-validation-for="ProductId" class="text-danger small"></span>
+                </div>
+
+                <!-- Supplier -->
+                <div class="col-md-6">
+                    <label asp-for="SupplierId" class="form-label fw-semibold text-white"></label>
+                    <select asp-for="SupplierId" id="SupplierId" class="form-control select2-dropdown"></select>
+                    <span asp-validation-for="SupplierId" class="text-danger small"></span>
+                </div>
+
+                <!-- Cost -->
+                <div class="col-md-6">
+                    <label asp-for="Cost" class="form-label fw-semibold text-white"></label>
+                    <input asp-for="Cost" class="form-control" />
+                    <span asp-validation-for="Cost" class="text-danger small"></span>
+                </div>
+
+                <!-- MOQ -->
+                <div class="col-md-6">
+                    <label asp-for="MinimumOrderQuantity" class="form-label fw-semibold text-white"></label>
+                    <input asp-for="MinimumOrderQuantity" placeholder="Minimum Order Quantity" class="form-control" />
+                    <span asp-validation-for="MinimumOrderQuantity" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="d-flex justify-content-end gap-3 mt-4">
+                <button class="btn btn-primary">Submit</button>
+                <a asp-action="Index" class="btn btn-outline-danger">Cancel</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+
+    <style>
+        /* full-width Select2 + dark theme polish */
+        .select2-container {
+            width: 100% !important;
+        }
+
+        
+    </style>
+
+
+@section Scripts {
+    <script>
+        $(function () {
+            initSelect2('#ProductId', 'product', @Model.ProductId);
+            initSelect2('#SupplierId', 'supplier', @Model.SupplierId);
+        });
+
+        function initSelect2(selector, entityType, selectedId) {
+            $(selector).select2({
+                placeholder: `Search for a ${entityType}`,
+                allowClear: true,
+                ajax: {
+                    url: '@Url.Action("GetDropdownData", "ProductSupplierPrices")',
+                    dataType: 'json',
+                    delay: 250,
+                    data: params => ({
+                        entityType: entityType,
+                        searchTerm: params.term ?? '',
+                        page: params.page ?? 1
+                    }),
+                    processResults: data => ({
+                        results: data.items,
+                        pagination: { more: data.hasMore }
+                    })
+                }
+            });
+
+            // pre-select when editing
+            if (selectedId) {
+                $.get('@Url.Action("GetItemById", "ProductSupplierPrices")',
+                    { id: selectedId, entityType },
+                    item => {
+                        if (!item) return;
+                        const option = new Option(item.text, item.id, true, true);
+                        $(selector).append(option).trigger('change');
+                    });
+            }
+        }
+    </script>
+}

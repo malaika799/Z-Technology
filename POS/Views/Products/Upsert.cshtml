@@ -1,0 +1,327 @@
+﻿@using System.Text.Json
+@model POS.ViewModels.ProductUpsertVM
+
+@{
+    ViewData["Title"] = Model.Product.ProductId == 0 ? "Add New Product" : "Edit Product";
+}
+
+<partial name="_Notification" />
+
+<!-- ────────── PAGE HEADER ────────── -->
+<div class="card bg-light-info shadow-none mb-4">
+    <div class="card-body px-4 py-3 d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="fw-semibold mb-2">@ViewData["Title"]</h4>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item">
+                        <a asp-controller="Products" asp-action="Index" class="text-muted text-decoration-none">Products</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
+                </ol>
+            </nav>
+        </div>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-danger btn-rounded d-flex align-items-center">
+            <i class="ti ti-list-details me-2"></i> Product List
+        </a>
+    </div>
+</div>
+
+<!-- ────────── FORM ────────── -->
+<form asp-action="Upsert" method="post" enctype="multipart/form-data">
+    <div class="card border border-secondary rounded">
+        <div class="card-body p-4">
+
+            <!-- hidden keys -->
+            <input asp-for="Product.ProductId" type="hidden" />
+            <input asp-for="Product.ImageUrl" type="hidden" />
+
+            <div class="row g-3">
+
+                <!-- BASIC INFO -->
+                <div class="col-md-8">
+                    <label asp-for="Product.Name" class="form-label fw-semibold"></label>
+                    <input asp-for="Product.Name" class="form-control" placeholder="Product name" />
+                    <span asp-validation-for="Product.Name" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Product.Code" class="form-label fw-semibold"></label>
+                    <input asp-for="Product.Code" class="form-control" placeholder="Code" />
+                    <span asp-validation-for="Product.Code" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Product.CategoryId" class="form-label"></label>
+                    <select asp-for="Product.CategoryId" id="CategoryId"
+                            class="form-control select2-dropdown text-uppercase" style="width:100%">
+                        <option value="">– Search Category –</option>
+                    </select>
+                    <span asp-validation-for="Product.CategoryId" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Product.BrandId" class="form-label"></label>
+                    <select asp-for="Product.BrandId" id="BrandId"
+                            class="form-control select2-dropdown text-uppercase" style="width:100%">
+                        <option value="">– Search Brand –</option>
+                    </select>
+                    <span asp-validation-for="Product.BrandId" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Product.UnitId" class="form-label"></label>
+                    <select asp-for="Product.UnitId" id="UnitId"
+                            class="form-control select2-dropdown text-uppercase" style="width:100%">
+                        <option value="">– Search Unit –</option>
+                    </select>
+                    <span asp-validation-for="Product.UnitId" class="text-danger"></span>
+                </div>
+
+                <!-- PRICING -->
+                <div class="col-md-4">
+                    <label asp-for="Product.ProductCost" class="form-label fw-semibold"></label>
+                    <input asp-for="Product.ProductCost" type="number" class="form-control" placeholder="Cost" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Product.ProductPrice" class="form-label fw-semibold"></label>
+                    <input asp-for="Product.ProductPrice" type="number" class="form-control" placeholder="Price" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Product.TaxType" class="form-label fw-semibold"></label>
+                    <select asp-for="Product.TaxType" class="form-select">
+                        <option value="Exclusive">Exclusive</option>
+                        <option value="Inclusive">Inclusive</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Product.TaxValue" class="form-label fw-semibold"></label>
+                    <input asp-for="Product.TaxValue" type="number" class="form-control" placeholder="Tax %" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Product.QuantityAlert" class="form-label fw-semibold"></label>
+                    <input asp-for="Product.QuantityAlert" type="number" class="form-control" placeholder="Qty alert" />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Product.BarcodeSymbology" class="form-label fw-semibold"></label>
+                    <select asp-for="Product.BarcodeSymbology" class="form-select">
+                        <option value="">Select Barcode</option>
+                        <option value="Code128">Code 128</option>
+                        <option value="Code39">Code 39</option>
+                    </select>
+                </div>
+
+                <!-- DESCRIPTION -->
+                <div class="col-md-8">
+                    <label asp-for="Product.Description" class="form-label fw-semibold"></label>
+                    <textarea asp-for="Product.Description" class="form-control" rows="4"
+                              placeholder="Product description"></textarea>
+                </div>
+
+                <!-- IMAGE -->
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Product Image</label>
+                    <input name="ProductImage" id="ProductImage" type="file" accept="image/*"
+                           class="form-control" onchange="previewImage(event)" />
+                    <small class="text-muted">Max 1 MB · JPG/PNG/GIF</small>
+
+                    <div id="imagePreviewContainer"
+                         class="image-preview-container position-relative mt-2">
+                        <img id="imagePreview" class="image-preview"
+                             src="@(string.IsNullOrEmpty(Model.Product.ImageUrl) ? "/images/products/default.jpg" : Model.Product.ImageUrl)"
+                             alt="preview" style="display:block" />
+                        <span id="ImageUrlize" class="badge bg-dark text-light image-info"></span>
+                        <button id="removeImageButton" type="button"
+                                class="btn btn-danger btn-sm position-absolute"
+                                style="top:6px;left:6px" onclick="removeImage()">
+                            <i class="ti ti-trash"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SUPPLIER PRICING -->
+                <div class="col-12">
+                    <div class="card border shadow-sm">
+                        <div class="card-header bg-secondary bg-opacity-10 d-flex justify-content-between align-items-center">
+                            <span class="fw-semibold"><i class="ti ti-building-store me-1"></i> Supplier Pricing</span>
+                            <button type="button" id="addSupplierRow" class="btn btn-outline-primary btn-sm">
+                                <i class="ti ti-plus"></i> Add
+                            </button>
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-hover align-middle mb-0" id="supplierPriceTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th style="width:45%">Supplier</th>
+                                        <th style="width:35%">Purchase&nbsp;Price</th>
+                                        <th style="width:20%" class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="supplierPriceList"><!-- rows injected by JS --></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- ./row -->
+
+            <div class="d-flex justify-content-end gap-3 mt-4">
+                <button class="btn btn-primary" type="submit">Save</button>
+                <a asp-controller="Products" asp-action="Index" class="btn btn-light-danger text-danger">Cancel</a>
+            </div>
+
+        </div><!-- ./card-body -->
+    </div><!-- ./card -->
+</form>
+
+<!-- ---------- HIDDEN ROW TEMPLATE ---------- -->
+<script type="text/template" id="supplierRowTpl">
+    <tr class="supplier-price-row" data-index="{i}">
+        <td>
+            <select class="form-control supplier-select" style="width:100%"
+                    name="SupplierPrices[{i}].SupplierId" required></select>
+            <input type="hidden" name="SupplierPrices[{i}].Id" value="{id}"/>
+        </td>
+        <td>
+            <input type="number" step="0.01" class="form-control"
+                   name="SupplierPrices[{i}].Cost" value="{cost}" placeholder="0.00" required/>
+        </td>
+        <td class="text-center">
+            <button type="button" class="btn btn-outline-danger btn-sm remove-supplier-row">
+                <i class="ti ti-trash"></i>
+            </button>
+        </td>
+    </tr>
+</script>
+
+<!-- ---------- LOCAL STYLES ---------- -->
+<style>
+    .image-preview-container {
+        width: 100px;
+        height: 100px;
+        border: 2px dashed #ddd;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        position: relative
+    }
+
+    .image-preview {
+        max-width: 100%;
+        max-height: 100%;
+        border-radius: 5px
+    }
+
+    .image-info {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        background: rgba(0,0,0,.6);
+        border-radius: 5px;
+        padding: 1px 4px;
+        font-size: .75rem
+    }
+</style>
+
+@section Scripts{
+    <script>
+        $(function () {
+
+            /* ---------- helper: Select2 dropdown ---------- */
+            function initDropdown(sel, type, selectedId) {
+                $(sel).select2({
+                    placeholder: `Search for a ${type}`,
+                    minimumInputLength: 0,
+                    ajax: {
+                        url: '@Url.Action("GetDropdownData","Products")',
+                        dataType: 'json', delay: 250,
+                        data: p => ({ entityType: type, searchTerm: p.term || "", page: p.page || 1 }),
+                        processResults: d => ({ results: d.items, pagination: { more: d.hasMore } })
+                    }
+                });
+                if (selectedId) {
+                    $.get('@Url.Action("GetItemById","Products")', { id: selectedId, entityType: type }, itm => {
+                        if (itm) { $(sel).append(new Option(itm.text, itm.id, true, true)).trigger('change'); }
+                    });
+                }
+            }
+            initDropdown("#CategoryId", "category", "@ViewData["SelectedCategoryId"]");
+            initDropdown("#BrandId", "brand", "@ViewData["SelectedBrandId"]");
+            initDropdown("#UnitId", "unit", "@ViewData["SelectedUnitId"]");
+
+            /* ---------- supplier price table ---------- */
+            const tpl = $("#supplierRowTpl").html();
+            function addSupplierRow(data) {
+                const idx = $("#supplierPriceList tr").length,
+                    html = tpl.replace(/{i}/g, idx)
+                        .replace("{id}", data?.id ?? 0)
+                        .replace("{cost}", data?.cost ?? "");
+                const $row = $(html).appendTo("#supplierPriceList"),
+                    $sel = $row.find(".supplier-select");
+                initSupplierSelect($sel);
+                if (data) { // pre-select supplier
+                    $sel.append(new Option(data.supplierName, data.supplierId, true, true)).trigger('change');
+                }
+            }
+            function initSupplierSelect($e) {
+                $e.select2({
+                    placeholder: "Search supplier",
+                    minimumInputLength: 0,
+                    ajax: {
+                        url: '@Url.Action("GetDropdownData","Products")',
+                        dataType: 'json', delay: 250,
+                        data: p => ({ entityType: "supplier", searchTerm: p.term || "", page: p.page || 1 }),
+                        processResults: d => ({ results: d.items, pagination: { more: d.hasMore } })
+                    }
+                });
+            }
+            $("#addSupplierRow").click(() => addSupplierRow());
+            $("#supplierPriceTable").on("click", ".remove-supplier-row", function () {
+                $(this).closest("tr").remove();
+                // re-index names
+                $("#supplierPriceList tr").each((i, tr) => {
+                    $(tr).attr("data-index", i);
+                    $(tr).find("select,input").each(function () {
+                        this.name = this.name.replace(/\[\d+]/, `[${i}]`);
+                    });
+                });
+            });
+
+            /* ---------- seed rows on edit ---------- */
+            let seed = [];
+        @if (Model.SupplierPrices.Any())
+        {
+            <text>
+                    seed = @Html.Raw(JsonSerializer.Serialize(
+                Model.SupplierPrices.Select(p=>new{
+                id=p.Id,
+                supplierId=p.SupplierId,
+                supplierName=p.Supplier?.Name ?? "",
+                cost=p.Cost.ToString("0.##")
+                })));
+            </text>
+        }
+            if (seed.length) { seed.forEach(r => addSupplierRow(r)); } else { addSupplierRow(); }
+
+        }); // ready
+
+        /* ---------- image preview ---------- */
+        function previewImage(evt) {
+            const f = evt.target.files[0], max = 1 * 1024 * 1024;
+            if (!f || !f.type.startsWith("image/")) { toastr.error("Invalid image"); evt.target.value = ""; return; }
+            if (f.size > max) { toastr.error("File exceeds 1 MB"); evt.target.value = ""; return; }
+            const R = new FileReader(); R.onload = e => {
+                $("#imagePreview").attr("src", e.target.result);
+                $("#ImageUrlize").text((f.size / 1024).toFixed(1) + " KB");
+                $("#removeImageButton").show();
+            }; R.readAsDataURL(f);
+        }
+        function removeImage() {
+            $("#ProductImage").val("");
+            $("#imagePreview").attr("src", "/images/products/default.jpg");
+            $("#ImageUrlize").text("");
+            $("#removeImageButton").hide();
+        }
+        window.onload = () => $("#removeImageButton").toggle(!$("#imagePreview").attr("src").includes("default.jpg"));
+    </script>
+}

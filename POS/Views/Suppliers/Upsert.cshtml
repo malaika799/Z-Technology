@@ -1,0 +1,210 @@
+﻿@model POS.Models.Supplier
+<partial name="_Notification" />
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Add New Supplier" : "Edit Supplier";
+}
+
+<!-- Page Header -->
+<div class="card bg-light-info shadow-none position-relative overflow-hidden mb-4">
+    <div class="card-body px-4 py-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h4 class="fw-semibold mb-4">@ViewData["Title"]</h4>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item">
+                            <a class="text-muted text-decoration-none" asp-controller="Suppliers" asp-action="Index">Suppliers</a>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
+                    </ol>
+                </nav>
+            </div>
+            <div>
+                <a asp-controller="Suppliers" asp-action="Index" class="btn btn-danger btn-rounded d-flex align-items-center">
+                    <span class="me-2">
+                        <span class="icon-item-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-list-details">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                                <path d="M13 5h8"></path>
+                                <path d="M13 9h5"></path>
+                                <path d="M13 15h8"></path>
+                                <path d="M13 19h5"></path>
+                                <path d="M3 4m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"></path>
+                                <path d="M3 14m0 1a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"></path>
+                            </svg>
+                        </span>
+                    </span>
+                    Supplier List
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upsert Supplier Form -->
+<form asp-action="Upsert" method="post">
+    <div class="card mt-4 border border-secondary rounded">
+        <div class="card-body p-4">
+            <!-- Supplier Information Section -->
+            <h5 class="fw-bold">Supplier Information</h5>
+            <hr />
+            <div class="row">
+                <!-- Supplier Name Input -->
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Name" class="form-label fw-semibold">Supplier Name<span class="text-danger">*</span></label>
+                    <input asp-for="Name" class="form-control" placeholder="Enter the supplier's full name" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <!-- Supplier Email Input -->
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Email" class="form-label fw-semibold">Email Address<span class="text-danger">*</span></label>
+                    <input asp-for="Email" class="form-control" placeholder="Enter the supplier's email address" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <!-- Supplier Phone Number Input -->
+                <div class="col-md-4 mb-3">
+                    <label asp-for="PhoneNumber" class="form-label fw-semibold">Phone Number<span class="text-danger">*</span></label>
+                    <input asp-for="PhoneNumber" class="form-control" placeholder="Enter the supplier's phone number" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- Supplier Country and City -->
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Country" class="form-label fw-semibold">Country</label>
+                    <input asp-for="Country" class="form-control" placeholder="Enter the supplier's country" />
+                    <span asp-validation-for="Country" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label asp-for="City" class="form-label fw-semibold">City</label>
+                    <input asp-for="City" class="form-control" placeholder="Enter the supplier's city" />
+                    <span asp-validation-for="City" class="text-danger"></span>
+                </div>
+
+                <!-- Opening Balance (Only for New Supplier) -->
+                @if (Model.Id == 0)
+                {
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="OpeningBalance" class="form-label fw-semibold">Opening Balance</label>
+                        <input asp-for="OpeningBalance" class="form-control" placeholder="Enter the opening balance" />
+                        <span asp-validation-for="OpeningBalance" class="text-danger"></span>
+                    </div>
+                }
+            </div>
+
+            <!-- Supplier Address -->
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label asp-for="Address" class="form-label fw-semibold">Address<span class="text-danger">*</span></label>
+                    <input asp-for="Address" class="form-control" placeholder="Enter the supplier's address" />
+                    <span asp-validation-for="Address" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- Bank Information -->
+            <h5 class="fw-bold mt-4">Bank Information</h5>
+            <hr />
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="BankName" class="form-label fw-semibold">Bank Name</label>
+                    <input asp-for="BankName" class="form-control" placeholder="Enter the bank name" />
+                    <span asp-validation-for="BankName" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="AccountNo" class="form-label fw-semibold">Account Number</label>
+                    <input asp-for="AccountNo" class="form-control" placeholder="Enter the account number" />
+                    <span asp-validation-for="AccountNo" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="AccountName" class="form-label fw-semibold">Account Name</label>
+                    <input asp-for="AccountName" class="form-control" placeholder="Enter the account holder's name" />
+                    <span asp-validation-for="AccountName" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- Registration & Tax Information -->
+            <h5 class="fw-bold mt-4">Registration & Tax Information</h5>
+            <hr />
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="BusinessRegistrationNumber" class="form-label fw-semibold">Business Registration Number</label>
+                    <input asp-for="BusinessRegistrationNumber" class="form-control" placeholder="Enter the business registration number" />
+                    <span asp-validation-for="BusinessRegistrationNumber" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="VatNumber" class="form-label fw-semibold">VAT Number</label>
+                    <input asp-for="VatNumber" class="form-control" placeholder="Enter the VAT number" />
+                    <span asp-validation-for="VatNumber" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="TaxId" class="form-label fw-semibold">Tax ID</label>
+                    <input asp-for="TaxId" class="form-control" placeholder="Enter the tax ID" />
+                    <span asp-validation-for="TaxId" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- Business Type & Start Date -->
+            <h5 class="fw-bold mt-4">Business Type & Start Date</h5>
+            <hr />
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="BusinessType" class="form-label fw-semibold">Business Type</label>
+                    <input asp-for="BusinessType" class="form-control" placeholder="Enter the business type (e.g., Manufacturer, Distributor)" />
+                    <span asp-validation-for="BusinessType" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="BusinessStartDate" class="form-label fw-semibold">Business Start Date</label>
+                    <input asp-for="BusinessStartDate" class="form-control" type="date" />
+                    <span asp-validation-for="BusinessStartDate" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- Revenue & Employee Information -->
+            <h5 class="fw-bold mt-4">Revenue & Employee Information</h5>
+            <hr />
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="AnnualRevenue" class="form-label fw-semibold">Annual Revenue</label>
+                    <input asp-for="AnnualRevenue" class="form-control" placeholder="Enter the annual revenue" />
+                    <span asp-validation-for="AnnualRevenue" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="NumberOfEmployees" class="form-label fw-semibold">Number of Employees</label>
+                    <input asp-for="NumberOfEmployees" class="form-control" placeholder="Enter the number of employees" />
+                    <span asp-validation-for="NumberOfEmployees" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- Website URL & Notes -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="WebsiteUrl" class="form-label fw-semibold">Website URL</label>
+                    <input asp-for="WebsiteUrl" class="form-control" placeholder="Enter the website URL" />
+                    <span asp-validation-for="WebsiteUrl" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-12 mb-3">
+                    <label asp-for="Notes" class="form-label fw-semibold">Notes</label>
+                    <textarea asp-for="Notes" class="form-control" rows="4" placeholder="Enter any additional notes"></textarea>
+                    <span asp-validation-for="Notes" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- Submit and Cancel Buttons -->
+            <div class="d-flex justify-content-end gap-3 mt-4">
+                <button type="submit" class="btn btn-primary">Submit</button>
+                <a asp-controller="Suppliers" asp-action="Index" class="btn btn-light-danger text-danger">Cancel</a>
+            </div>
+        </div>
+    </div>
+</form>
